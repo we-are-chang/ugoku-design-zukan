@@ -337,7 +337,8 @@
       var evo = app.querySelector('[data-evo]');
       stage.addEventListener('zukan:evo', function () {
         evo.dataset.on = '1';
-        evo.textContent = '進化版で表示中です。見本をさわってみよう。';
+        var d = ZUKAN.DEMOS[t.id], fx = d && ZUKAN.FX && ZUKAN.FX[d.hic];
+        evo.textContent = '進化版で表示中です。' + (fx && fx.say ? fx.say : '見本をさわってみよう。');
       });
     }
   }
@@ -486,9 +487,31 @@
     ].join('\n')
   };
 
+  // 見本ごとの動かし方。新しい効果は canvas-fx.js の ZUKAN.FX にある
+  var FXOPT = { crt: {}, liquid: { moveKick: true, auto: 3.2 } };
+  // 写しとる対象(.hic-src)が無い見本は、中身を1つの箱にまとめる。
+  // 見本の外わく(.stage)の背景や並べ方も、その箱に写しておく
+  var COPY = ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat',
+    'display', 'alignItems', 'justifyItems', 'alignContent', 'justifyContent', 'flexDirection', 'gap',
+    'gridTemplateColumns', 'gridTemplateRows', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+    'perspective', 'perspectiveOrigin'];
+  function wrapForHic(stage) {
+    var box = document.createElement('div');
+    box.className = 'hic-src';
+    var cs = getComputedStyle(stage);
+    COPY.forEach(function (k) { box.style[k] = cs[k]; });
+    while (stage.firstChild) box.appendChild(stage.firstChild);
+    stage.appendChild(box);
+    return box;
+  }
+
   function upgrade(stage, kind) {
-    var src = stage.querySelector('.hic-src');
-    if (!src) return null;
+    var fx = (ZUKAN.FX && ZUKAN.FX[kind]) || null;
+    var frag = FRAG[kind] || (fx && fx.frag);
+    if (!frag) return null;
+    var opt = FXOPT[kind] || (fx && fx.opt) || {};
+    if (fx && fx.prep) { try { fx.prep(stage); } catch (e) { /* そのまま進める */ } }
+    var src = stage.querySelector('.hic-src') || wrapForHic(stage);
     var cap = document.createElement('canvas');
     var out = document.createElement('canvas');
     var gl = null, ro = null;
@@ -535,7 +558,7 @@
       };
       var prog = gl.createProgram();
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG[kind]));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
       gl.useProgram(prog);
@@ -551,7 +574,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       var U = {};
-      ['uRes', 'uTime', 'uDpr', 'uKick', 'uMouse'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      ['uRes', 'uTime', 'uDpr', 'uKick', 'uMouse', 'uHover'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
       var dpr = 1;
       resize = function () {
@@ -579,17 +602,34 @@
       };
       cap.addEventListener('paint', function () { try { capture(); } catch (e) { /* まだ写せない */ } });
 
-      var poke = function (ev) {
+      // マウスやタッチの位置。target を、mouse がなめらかに追いかける
+      var target = [0.5, 0.5], hover = 0, inside = false, touchTimer = 0;
+      var where = function (ev) {
         var r = stage.getBoundingClientRect();
-        if (ev && r.width) mouse = [(ev.clientX - r.left) / r.width, 1 - (ev.clientY - r.top) / r.height];
+        return r.width ? [(ev.clientX - r.left) / r.width, 1 - (ev.clientY - r.top) / r.height] : target;
+      };
+      var poke = function (ev) {
+        if (ev) { target = where(ev); if (!opt.smooth) mouse = target.slice(); }
         kick = (performance.now() - start) / 1000;
       };
       var lastMove = 0;
-      stage.addEventListener('pointerdown', poke);
-      stage.addEventListener('pointermove', function (ev) {
-        var now = performance.now();
-        if (now - lastMove > 420) { lastMove = now; poke(ev); }
+      stage.addEventListener('pointerdown', function (ev) {
+        poke(ev);
+        if (opt.smooth) mouse = target.slice();
+        if (ev.pointerType === 'touch') {
+          inside = true; clearTimeout(touchTimer);
+          touchTimer = setTimeout(function () { inside = false; }, 1600);
+        }
       });
+      stage.addEventListener('pointermove', function (ev) {
+        if (ev.pointerType !== 'touch') inside = true;
+        target = where(ev);
+        if (opt.moveKick) {
+          var now = performance.now();
+          if (now - lastMove > 420) { lastMove = now; poke(ev); }
+        }
+      });
+      stage.addEventListener('pointerleave', function (ev) { if (ev.pointerType !== 'touch') inside = false; });
 
       var frame = function () {
         if (dead) return;
@@ -613,15 +653,21 @@
         }
         if (!ready) return;
         var t = reduceMotion ? 0 : (now - start) / 1000;
-        if (!reduceMotion && kind === 'liquid' && t - kick > 3.2 && t - lastAuto > 3.2) {
+        // マウスが乗っていないときは、自分で動いたり、ときどき自動でタップしたりする
+        if (!reduceMotion && opt.auto && !inside && t - kick > opt.auto && t - lastAuto > opt.auto) {
           lastAuto = t; kick = t;
-          mouse = [0.25 + 0.5 * Math.random(), 0.3 + 0.4 * Math.random()];
+          target = [0.25 + 0.5 * Math.random(), 0.3 + 0.4 * Math.random()];
+          if (!opt.smooth) mouse = target.slice();
         }
+        if (opt.drift && !inside && !reduceMotion) target = [0.5 + 0.3 * Math.sin(t * 0.55), 0.5 + 0.22 * Math.cos(t * 0.73)];
+        if (opt.smooth) { mouse[0] += (target[0] - mouse[0]) * 0.14; mouse[1] += (target[1] - mouse[1]) * 0.14; }
+        hover += ((inside ? 1 : 0) - hover) * 0.08;
         gl.uniform2f(U.uRes, out.width, out.height);
         gl.uniform1f(U.uTime, t);
         gl.uniform1f(U.uDpr, dpr);
         gl.uniform1f(U.uKick, kick);
         gl.uniform2f(U.uMouse, mouse[0], mouse[1]);
+        gl.uniform1f(U.uHover, hover);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
 
