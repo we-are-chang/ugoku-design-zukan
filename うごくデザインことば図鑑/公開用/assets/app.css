@@ -227,3 +227,6 @@ a.chip:hover { background: var(--ink); color: var(--paper); }
   .card { transition: none; }
 }
 .group-block .card-shelf { display: none; }
+
+/* ホームの一覧では、見本の左上の札(悪い例・良い例など)を出さない */
+.card .d-tag { display: none !important; }
