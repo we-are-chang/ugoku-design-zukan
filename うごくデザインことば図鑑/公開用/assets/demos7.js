@@ -132,6 +132,8 @@
       '<div class="ham-sign" aria-hidden="true">' + 'さわるな キケン!!'.split('').map(function (ch, i) { return '<span style="--i:' + i + '">' + ch + '</span>'; }).join('') + '</div>' +
       '<div class="ham-crowd"></div><p class="ham-mini-credit"></p>',
     init: function (stage, opt) {
+      // 飛び出すときに白い丸にならないよう、写真を先に全部読みこんでおく
+      PHOTOS.forEach(function (p) { if (!p.pre) { p.pre = new Image(); p.pre.src = p.src; } });
       var crowd = stage.querySelector('.ham-crowd');
       // 見本の中のハムスター(丸い写真のシール)。いちばん大きい子がまん中
       var spots = [
