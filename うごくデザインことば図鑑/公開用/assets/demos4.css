@@ -1,0 +1,232 @@
+/* =====================================================
+   第4弾(前半10語)の見本
+   ===================================================== */
+@property --sat { syntax: '<integer>'; inherits: true; initial-value: 90; }
+@property --lum { syntax: '<integer>'; inherits: true; initial-value: 50; }
+@property --wg  { syntax: '<integer>'; inherits: true; initial-value: 700; }
+@property --al  { syntax: '<number>';  inherits: true; initial-value: 0; }
+@property --ov  { syntax: '<number>';  inherits: true; initial-value: 0.7; }
+
+/* 値を「彩度 90%」のように出す札 */
+.sat-val, .lum-val, .wg-val {
+  position: absolute; z-index: 3; font-weight: 700; font-size: 3.4cqw; line-height: 1;
+  padding: 1.5cqw 2.6cqw; border-radius: 99cqw; background: rgb(20 24 48 / .78); color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 彩度 ---------- */
+.st-sat { --s: calc(var(--sat) * 1%); background: hsl(120 var(--s) 46%); animation: sat-move 6s ease-in-out infinite; }
+@keyframes sat-move { 0%, 20% { --sat: 12; } 40%, 80% { --sat: 90; } 100% { --sat: 12; } }
+.st-sat.flip { cursor: pointer; }
+.sat-sky { position: absolute; inset: 0 0 34% 0; background: linear-gradient(hsl(205 var(--s) 66%), hsl(195 var(--s) 86%)); }
+.sat-sun { position: absolute; right: 12%; top: 12%; width: 15cqw; height: 15cqw; border-radius: 50%; background: hsl(45 var(--s) 60%); box-shadow: 0 0 0 2.6cqw hsl(45 var(--s) 60% / .25); }
+.sat-hill { position: absolute; border-radius: 50%; }
+.sat-hill.a { left: -16%; bottom: -36%; width: 82%; height: 84%; background: hsl(130 var(--s) 40%); }
+.sat-hill.b { right: -20%; bottom: -40%; width: 90%; height: 86%; background: hsl(95 var(--s) 48%); }
+.sat-house { position: absolute; bottom: 20%; width: 13cqw; }
+.sat-house .roof { display: block; height: 7cqw; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sat-house .wall { display: block; height: 9cqw; margin: 0 1.4cqw; background: hsl(40 calc(var(--sat) * .4%) 94%); position: relative; }
+.sat-house .wall::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 3.4cqw; height: 5.4cqw; margin-left: -1.7cqw; background: hsl(25 var(--s) 34%); border-radius: 1cqw 1cqw 0 0; }
+.sat-house.h1 { left: 12%; } .sat-house.h1 .roof { background: hsl(2 var(--s) 54%); }
+.sat-house.h2 { left: 32%; bottom: 25%; } .sat-house.h2 .roof { background: hsl(262 var(--s) 56%); }
+.sat-house.h3 { left: 52%; bottom: 17%; } .sat-house.h3 .roof { background: hsl(28 var(--s) 56%); }
+.sat-btn { position: absolute; right: 5%; bottom: 6%; z-index: 2; font-weight: 700; font-size: 3.6cqw; line-height: 1; color: #fff;
+  padding: 2.6cqw 4.4cqw; border-radius: 99cqw; background: hsl(340 var(--s) 52%); box-shadow: 0 1cqw 0 hsl(340 var(--s) 34%); }
+.sat-val { left: 4.5%; bottom: 6%; counter-reset: v var(--sat); }
+.sat-val::after { content: '彩度 ' counter(v) '%'; }
+
+/* ---------- 明度 ---------- */
+.st-lum { background: #eef0f6; animation: lum-move 9s ease-in-out infinite; cursor: pointer; }
+@keyframes lum-move { 0%, 8% { --lum: 15; } 50%, 58% { --lum: 88; } 100% { --lum: 15; } }
+.st-lum .lum-card {
+  position: absolute; left: 9%; right: 9%; top: 9%; height: 38%;
+  display: flex; align-items: center; gap: 4cqw; padding: 0 6cqw; border-radius: 3cqw;
+  background: hsl(220 70% calc(var(--lum) * 1%));
+  /* 背景が暗いときは白い文字、明るいときは黒い文字にする */
+  color: hsl(0 0% clamp(0%, calc((60 - var(--lum)) * 100%), 100%));
+  box-shadow: 0 1.4cqw 3cqw rgb(20 30 60 / .18);
+}
+.lum-chip { flex: none; width: 12cqw; height: 12cqw; border-radius: 50%; border: 1.1cqw solid currentColor; opacity: .9; }
+.lum-name b { display: block; font-size: 7cqw; font-weight: 900; line-height: 1.15; }
+.lum-name small { display: block; font-size: 3.4cqw; font-weight: 500; margin-top: 1cqw; opacity: .85; }
+.lum-scale { position: absolute; left: 9%; right: 9%; top: 58%; height: 9cqw; display: flex; border-radius: 1.6cqw; }
+.lum-scale i { flex: 1; }
+.lum-scale i:first-child { border-radius: 1.6cqw 0 0 1.6cqw; }
+.lum-scale i:nth-child(9) { border-radius: 0 1.6cqw 1.6cqw 0; }
+.lum-mark { position: absolute; top: -2.6cqw; bottom: -2.6cqw; width: 1.4cqw; margin-left: -.7cqw; border-radius: 99cqw;
+  left: calc((var(--lum) - 5) / 90 * 100%); background: #ff5a36; box-shadow: 0 0 0 .6cqw #fff; }
+.lum-val { left: 50%; bottom: 7%; transform: translateX(-50%); counter-reset: v var(--lum); }
+.lum-val::after { content: '明度 ' counter(v) '%'; }
+
+/* ---------- ウェイト ---------- */
+.st-wg { background: #fdf1e3; color: #2a1d14; animation: wg-move 6s ease-in-out infinite; cursor: pointer; }
+@keyframes wg-move { 0%, 10% { --wg: 300; } 50%, 60% { --wg: 900; } 100% { --wg: 300; } }
+.wg-box { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: var(--wg); }
+.wg-big { font-size: 25cqw; line-height: 1.05; }
+.wg-en { font-size: 9cqw; line-height: 1.1; letter-spacing: .02em; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+.wg-bar { position: absolute; left: 16%; right: 16%; bottom: 21%; height: 2cqw; border-radius: 99cqw; background: rgb(42 29 20 / .12); overflow: hidden; }
+.wg-bar i { display: block; height: 100%; width: calc((var(--wg) - 100) / 800 * 100%); background: #ff6a3d; border-radius: 99cqw; }
+.wg-val { left: 50%; bottom: 6%; transform: translateX(-50%); counter-reset: v var(--wg); }
+.wg-val::after { content: 'font-weight: ' counter(v); }
+
+/* ---------- 文字揃え ---------- */
+.st-ta { animation: ta-move 9s ease-in-out infinite; transition: --al .5s cubic-bezier(.3, .7, .2, 1); }
+@keyframes ta-move { 0%, 25% { --al: 0; } 33%, 58% { --al: .5; } 66%, 91% { --al: 1; } 100% { --al: 0; } }
+.st-ta.al-c { --al: .5; }
+.st-ta.al-r { --al: 1; }
+.ta-box { position: absolute; left: 13%; right: 13%; top: 12%; bottom: 27%; display: flex; flex-direction: column; justify-content: center; gap: 2.4cqw; }
+.ta-box > span { display: block; flex: none; width: var(--lw); margin-left: calc((100% - var(--lw)) * var(--al)); border-radius: 1cqw; }
+.ta-h { height: 6cqw; background: #1d2140; margin-bottom: 1.4cqw; }
+.ta-l { height: 2.6cqw; background: #b9bdd0; }
+.ta-box > .ta-btn { margin-top: 2.4cqw; height: 7.4cqw; border-radius: 99cqw; background: #2b47f5; color: #fff;
+  font-weight: 700; font-size: 3.3cqw; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.ta-guide { position: absolute; top: -3cqw; bottom: -3cqw; left: calc(var(--al) * 100%); border-left: .5cqw dashed #ff5a36; }
+.ta-label { position: absolute; left: 0; right: 0; bottom: 7%; display: grid; justify-items: center; }
+.ta-label span { grid-area: 1 / 1; font-weight: 700; font-size: 3.6cqw; line-height: 1; padding: 1.5cqw 3cqw; border-radius: 99cqw; background: #1d2140; color: #fff; opacity: 0; transition: opacity .3s; }
+.ta-label .l { animation: ta-l 9s infinite; }
+.ta-label .c { animation: ta-c 9s infinite; }
+.ta-label .r { animation: ta-r 9s infinite; }
+@keyframes ta-l { 0%, 27% { opacity: 1; } 30%, 96% { opacity: 0; } 99%, 100% { opacity: 1; } }
+@keyframes ta-c { 0%, 30% { opacity: 0; } 33%, 60% { opacity: 1; } 63%, 100% { opacity: 0; } }
+@keyframes ta-r { 0%, 63% { opacity: 0; } 66%, 93% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.stage.manual .ta-label .l { opacity: 1; }
+.stage.manual.al-c .ta-label .l, .stage.manual.al-r .ta-label .l { opacity: 0; }
+.stage.manual.al-c .ta-label .c, .stage.manual.al-r .ta-label .r { opacity: 1; }
+
+/* ---------- オーバーレイ ---------- */
+.st-ov { background: #9fd4ff; animation: ov-move 6s ease-in-out infinite; }
+@keyframes ov-move { 0%, 20% { --ov: 0; } 40%, 80% { --ov: .7; } 100% { --ov: 0; } }
+.st-ov.flip { cursor: pointer; }
+.ov-photo { position: absolute; inset: 0; background: linear-gradient(#8ccaff, #e9f6ff 46%, #fff3d4 56%); }
+.ov-sun { position: absolute; left: 62%; top: 10%; width: 13cqw; height: 13cqw; border-radius: 50%; background: #fff6b8; box-shadow: 0 0 6cqw 2cqw #fff3a0; }
+.ov-cloud { position: absolute; height: 6cqw; border-radius: 99cqw; background: #fff; }
+.ov-cloud::before { content: ''; position: absolute; left: 22%; top: -55%; width: 46%; height: 120%; border-radius: 50%; background: inherit; }
+.ov-cloud.c1 { left: 10%; top: 14%; width: 22cqw; }
+.ov-cloud.c2 { left: 76%; top: 26%; width: 18cqw; }
+.ov-mt { position: absolute; bottom: 38%; }
+.ov-mt.m1 { left: -6%; width: 64%; height: 36%; background: linear-gradient(#f4f8ff 0 18%, #9cb9dc 22%); clip-path: polygon(0 100%, 52% 0, 100% 100%); }
+.ov-mt.m2 { left: 38%; width: 72%; height: 30%; background: linear-gradient(#ffffff 0 16%, #b9cfe9 20%); clip-path: polygon(0 100%, 46% 0, 100% 100%); }
+.ov-field { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(#d8efb2, #f1f8d8); }
+.ov-fl { position: absolute; width: 2.2cqw; height: 2.2cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 .5cqw #fff; }
+.ov-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 16 40 / var(--ov)) 0%, rgb(12 16 40 / calc(var(--ov) * .55)) 42%, transparent 74%); }
+.ov-text { position: absolute; left: 7%; right: 7%; bottom: 9%; color: #fff; }
+.ov-text small { display: block; font-size: 3.4cqw; font-weight: 700; margin-bottom: 1.2cqw; }
+.ov-text b { display: block; font-size: 9cqw; font-weight: 900; line-height: 1.1; }
+
+/* ---------- スライドイン ---------- */
+/* 一覧で見たときに空っぽに見えないよう、動きの途中(1.2秒後)から始める */
+.st-si { background: #e9efff; --t0: -1.2s; }
+.si-page { position: absolute; inset: 6%; background: #fff; border-radius: 2.6cqw; overflow: hidden; box-shadow: 0 1cqw 3cqw rgb(30 40 90 / .12); }
+.si-head { height: 8cqw; background: #1d2140; }
+.si-title, .si-photo, .si-btn { position: absolute; animation: 4.6s cubic-bezier(.2, .8, .2, 1) infinite both; }
+.si-title { left: 7%; top: 26%; color: #1d2140; animation-name: si-left; animation-delay: var(--t0); }
+.si-title b { display: block; font-size: 7cqw; font-weight: 900; line-height: 1.2; }
+.si-title small { display: block; font-size: 3.4cqw; font-weight: 500; color: #6b7088; margin-top: 1cqw; }
+.si-photo { right: 6%; top: 22%; width: 36%; height: 44%; border-radius: 2cqw; overflow: hidden; animation-name: si-right; animation-delay: calc(var(--t0) + .15s);
+  background: linear-gradient(#ffcf6b, #ff8a5b 62%, #3f6fd8 62%); }
+.si-photo i { position: absolute; left: 30%; top: 22%; width: 34%; aspect-ratio: 1; border-radius: 50%; background: #fff3c4; }
+.si-btn { left: 7%; bottom: 14%; font-weight: 700; font-size: 3.8cqw; line-height: 1; color: #fff; background: #2b47f5; padding: 2.8cqw 5.4cqw; border-radius: 99cqw; animation-name: si-up; animation-delay: calc(var(--t0) + .3s); }
+@keyframes si-left  { 0% { transform: translateX(-45cqw); opacity: 0; } 16%, 80% { transform: none; opacity: 1; } 90%, 100% { transform: none; opacity: 0; } }
+@keyframes si-right { 0% { transform: translateX(45cqw); opacity: 0; } 16%, 80% { transform: none; opacity: 1; } 90%, 100% { transform: none; opacity: 0; } }
+@keyframes si-up    { 0% { transform: translateY(18cqw); opacity: 0; } 16%, 80% { transform: none; opacity: 1; } 90%, 100% { transform: none; opacity: 0; } }
+.si-arrow { position: absolute; font-weight: 900; font-size: 6cqw; line-height: 1; color: #ff5a36; opacity: 0; animation: si-arrow 4.6s ease-out infinite both; animation-delay: var(--t0); }
+.si-arrow.a1 { left: 2%; top: 30%; }
+.si-arrow.a2 { right: 1.5%; top: 40%; animation-delay: calc(var(--t0) + .15s); }
+.si-arrow.a3 { left: 22%; bottom: 2%; animation-delay: calc(var(--t0) + .3s); }
+@keyframes si-arrow { 0% { opacity: 1; } 14%, 100% { opacity: 0; } }
+
+/* ---------- 時間差 ---------- */
+.st-sg { background: #1d2140; --t0: -1.4s; }
+.sg-grid { position: absolute; left: 8%; right: 8%; top: 8%; bottom: 22%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2.6cqw; }
+.sg-grid span { position: relative; border-radius: 2cqw; background: hsl(calc(195 + var(--i) * 14) 85% 62%);
+  animation: sg-pop 3.4s cubic-bezier(.3, 1.4, .5, 1) infinite both; animation-delay: calc(var(--t0) + var(--i) * .09s); }
+.sg-grid span i { position: absolute; left: 14%; top: 18%; width: 30%; height: 14%; border-radius: 99cqw; background: rgb(255 255 255 / .7); }
+.st-sg.same .sg-grid span { animation-delay: var(--t0); }
+@keyframes sg-pop { 0% { transform: scale(.2); opacity: 0; } 12% { transform: scale(1); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 80%, 100% { transform: scale(.2); opacity: 0; } }
+.sg-label { position: absolute; left: 0; right: 0; bottom: 6%; display: grid; justify-items: center; }
+.sg-label b { grid-area: 1 / 1; font-weight: 700; font-size: 3.6cqw; line-height: 1; padding: 1.5cqw 3cqw; border-radius: 99cqw; background: #fff; color: #1d2140; }
+.sg-label .off, .st-sg.same .sg-label .on { opacity: 0; }
+.st-sg.same .sg-label .off { opacity: 1; background: #ffd23f; }
+
+/* ---------- 無効 ---------- */
+.st-ds { background: #eef0f6; }
+.ds-card { position: absolute; left: 15%; right: 15%; top: 10%; bottom: 10%; display: flex; flex-direction: column; justify-content: center; gap: 3cqw;
+  padding: 0 6cqw; background: #fff; border-radius: 3cqw; box-shadow: 0 1.4cqw 3.6cqw rgb(20 30 60 / .12); color: #1d2140; }
+.ds-title { font-size: 5.4cqw; font-weight: 900; }
+.ds-check { position: relative; display: flex; align-items: center; gap: 2cqw; font-size: 3.8cqw; font-weight: 700; cursor: pointer; }
+.ds-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ds-box { flex: none; position: relative; width: 5.4cqw; height: 5.4cqw; border: .6cqw solid #1d2140; border-radius: 1.2cqw; background: #fff; }
+.ds-box::after { content: ''; position: absolute; left: 28%; top: 6%; width: 32%; height: 58%; border: solid #fff; border-width: 0 .8cqw .8cqw 0; transform: rotate(45deg); opacity: 0; }
+.ds-check input:focus-visible + .ds-box { outline: .6cqw solid #ffb020; outline-offset: .6cqw; }
+.ds-wrap { display: block; cursor: not-allowed; }
+.ds-btn { display: block; width: 100%; font: inherit; font-size: 4.2cqw; font-weight: 700; line-height: 1; padding: 3cqw 0; border: none; border-radius: 2cqw;
+  background: #d5d8e3; color: #9aa0b4; transition: background .3s, color .3s; }
+.ds-btn:disabled { pointer-events: none; }
+.ds-state { display: grid; justify-items: center; }
+.ds-state em { grid-area: 1 / 1; font-style: normal; font-size: 3.2cqw; font-weight: 700; color: #9aa0b4; }
+.ds-state .on { color: #2b47f5; opacity: 0; }
+/* 押せる状態 */
+.stage.manual.checked .ds-box { background: #2b47f5; border-color: #2b47f5; }
+.stage.manual.checked .ds-box::after { opacity: 1; }
+.stage.manual.checked .ds-wrap { cursor: pointer; }
+.stage.manual.checked .ds-btn { background: #2b47f5; color: #fff; }
+.stage.manual.checked .ds-state .off { opacity: 0; }
+.stage.manual.checked .ds-state .on { opacity: 1; }
+/* 自動のときは、チェックが入ったり外れたりをくり返す */
+.st-ds .ds-box { animation: ds-box 6s infinite; }
+.st-ds .ds-box::after { animation: ds-op 6s infinite; }
+.st-ds .ds-btn { animation: ds-btn 6s infinite; }
+.st-ds .ds-state .off { animation: ds-off 6s infinite; }
+.st-ds .ds-state .on { animation: ds-op 6s infinite; }
+@keyframes ds-box { 0%, 44% { background: #fff; border-color: #1d2140; } 50%, 94% { background: #2b47f5; border-color: #2b47f5; } 100% { background: #fff; border-color: #1d2140; } }
+@keyframes ds-op  { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ds-off { 0%, 44% { opacity: 1; } 50%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ds-btn { 0%, 44% { background: #d5d8e3; color: #9aa0b4; } 50%, 94% { background: #2b47f5; color: #fff; } 100% { background: #d5d8e3; color: #9aa0b4; } }
+.ds-btn.shake { animation: ds-shake .45s ease !important; }
+@keyframes ds-shake { 20% { transform: translateX(-2cqw); } 40% { transform: translateX(2cqw); } 60% { transform: translateX(-1.2cqw); } 80% { transform: translateX(1.2cqw); } }
+.ds-done { position: absolute; left: 50%; bottom: -3cqw; transform: translate(-50%, 0); font-size: 3.4cqw; font-weight: 700; color: #fff; background: #12a150;
+  padding: 1.6cqw 3.4cqw; border-radius: 99cqw; white-space: nowrap; opacity: 0; transition: opacity .25s, transform .25s; }
+.stage.sent .ds-done { opacity: 1; transform: translate(-50%, -5cqw); }
+
+/* ---------- パンくずリスト ---------- */
+.st-bc { background: #e9edf6; }
+.bc-page { position: absolute; inset: 7%; background: #fff; border-radius: 2.4cqw; overflow: hidden; color: #1d2140; box-shadow: 0 1cqw 3cqw rgb(20 30 60 / .1); }
+.bc-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2cqw; padding: 2.8cqw 4.4cqw; background: #f3f5fb; border-bottom: .3cqw solid #e1e5f0;
+  font-size: 3.6cqw; font-weight: 700; line-height: 1.2; min-height: 10cqw; box-sizing: border-box; }
+.bc-c { font: inherit; padding: 0; border: none; background: none; color: #2b47f5; text-decoration: underline; text-underline-offset: .5cqw; cursor: pointer; }
+.bc-c.now { color: #1d2140; text-decoration: none; background: #ffe36b; padding: .4cqw 1.4cqw; border-radius: 1cqw; }
+.bc-sep { color: #9aa0b4; }
+.bc-body { padding: 4.4cqw 5cqw; display: flex; flex-direction: column; gap: 2.2cqw; }
+.bc-body.in { animation: bc-in .4s ease both !important; }
+@keyframes bc-in { from { opacity: 0; transform: translateX(4cqw); } }
+.bc-title { font-size: 7cqw; font-weight: 900; line-height: 1.2; margin-bottom: 1cqw; }
+.bc-go { align-self: flex-start; margin-top: 2.4cqw; font: inherit; font-size: 3.6cqw; font-weight: 700; line-height: 1; padding: 2.4cqw 4cqw; border: none; border-radius: 99cqw;
+  background: #2b47f5; color: #fff; cursor: pointer; }
+
+/* ---------- スケルトン ---------- */
+.st-sl { background: #f1f3f8; }
+.sl-list { position: absolute; left: 9%; right: 9%; top: 8%; display: flex; flex-direction: column; gap: 2.6cqw; }
+.sl-item { position: relative; height: 15cqw; background: #fff; border-radius: 2.4cqw; box-shadow: 0 .6cqw 1.6cqw rgb(20 30 60 / .08); }
+.sl-ghost, .sl-real { position: absolute; inset: 0; display: flex; align-items: center; gap: 3.4cqw; padding: 0 3.6cqw; }
+.sl-ghost .sq { flex: none; width: 10cqw; height: 10cqw; border-radius: 2cqw; }
+.sl-ghost span { flex: 1; display: flex; flex-direction: column; gap: 1.8cqw; }
+.sl-ghost span i { height: 3cqw; width: 70%; border-radius: 99cqw; }
+.sl-ghost span i.s { width: 34%; }
+.sl-ghost .sq, .sl-ghost span i {
+  background: linear-gradient(100deg, #e2e5ee 30%, #f6f7fb 50%, #e2e5ee 70%) 0 0 / 300% 100%;
+  animation: sl-shine 1.3s linear infinite;
+}
+@keyframes sl-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sl-ghost { animation: sl-ghost 5s ease infinite both; animation-delay: calc(var(--i) * .25s); }
+.sl-real  { animation: sl-real 5s ease infinite both; animation-delay: calc(var(--i) * .25s); }
+.sl-real em { flex: none; width: 10cqw; height: 10cqw; border-radius: 2cqw; background: #fff4d6; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 6cqw; }
+.sl-real b { display: block; font-size: 4cqw; color: #1d2140; }
+.sl-real small { display: block; font-size: 3.2cqw; font-weight: 700; color: #e0574a; margin-top: .6cqw; }
+@keyframes sl-ghost { 0%, 46% { opacity: 1; } 54%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sl-real  { 0%, 46% { opacity: 0; transform: translateY(1.4cqw); } 54%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.stage.manual .sl-ghost { opacity: 0; }
+.sl-state { position: absolute; left: 0; right: 0; bottom: 5%; display: grid; justify-items: center; }
+.sl-state b { grid-area: 1 / 1; font-weight: 700; font-size: 3.4cqw; line-height: 1; padding: 1.4cqw 3cqw; border-radius: 99cqw; background: #1d2140; color: #fff; }
+.sl-state .a { animation: ds-off 5s infinite; }
+.sl-state .b { animation: ds-op 5s infinite; background: #12a150; }
+.stage.manual .sl-state .a { opacity: 0; }
