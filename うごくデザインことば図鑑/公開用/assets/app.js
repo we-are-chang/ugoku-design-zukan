@@ -148,6 +148,13 @@
       (note ? '<p class="card-hit">' + esc(note) + '</p>' : '<p class="card-desc">' + esc(t.desc) + '</p>') +
       '</div>';
     lazyDemo(el.querySelector('.slot'), t);
+    // 押してもページを移らず、その場で何かが起きるカード(おまけ)
+    if (t.cardAction) {
+      el.querySelector('.card-link').addEventListener('click', function (e) {
+        e.preventDefault();
+        t.cardAction(el);
+      });
+    }
     return el;
   }
   var footHtml =
