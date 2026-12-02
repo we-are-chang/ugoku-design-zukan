@@ -1,5 +1,5 @@
 /* =====================================================
-   101語め: ジャンガリアンハムスター(写真)
+   101語め: ジャンガリアンハムスター(写真をそのまま)
    ===================================================== */
 .st-ham { background: radial-gradient(circle at 50% 0%, #fff7d6, #ffd96b 70%); overflow: hidden; }
 .ham-sun { position: absolute; inset: -40%; background: repeating-conic-gradient(rgb(255 255 255 / .28) 0 10deg, transparent 10deg 20deg);
@@ -8,10 +8,11 @@
 .ham-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(#f2c77e, #e3ad5c);
   border-top: .6cqw solid rgb(255 255 255 / .6); }
 
-/* 丸い写真のシール */
-.ham-ph { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: #e9dccb; }
-.ham-stk { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) * -.5) 0 0 calc(var(--s) * -.5);
-  border-radius: 50%; border: .9cqw solid #fff; box-shadow: 0 1.2cqw 2.4cqw rgb(120 70 10 / .3); box-sizing: border-box; }
+/* 写真(切り抜かず、そのままの形) */
+.ham-ph { display: block; width: 100%; height: 100%; object-fit: cover; background: #e9dccb; }
+.ham-stk { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1 / var(--ar);
+  margin: calc(var(--s) * var(--ar) * -.5) 0 0 calc(var(--s) * -.5);
+  box-shadow: 0 1.2cqw 2.4cqw rgb(120 70 10 / .35); }
 .ham-stk.big { z-index: 3; animation: ham-big 2.2s ease-in-out var(--d) infinite; }
 .ham-stk.hop { z-index: 2; animation: ham-hop .9s ease-in-out var(--d) infinite; transform-origin: 50% 100%; }
 .ham-stk.peek { z-index: 4; animation: ham-peek 3s ease-in-out var(--d) infinite; }
@@ -34,10 +35,9 @@
 .ham-pop { animation: ham-pop .6s cubic-bezier(.3, 1.8, .5, 1) !important; }
 @keyframes ham-pop { 0% { scale: 1; } 25% { scale: 1.08 .9; rotate: -2deg; } 55% { scale: .95 1.06; rotate: 2deg; } 100% { scale: 1; rotate: 0deg; } }
 
-/* 画面いっぱいに飛び出すハムスター(ホーム画面の上にかぶせる層) */
+/* 画面いっぱいに飛び出すハムスターの写真(ホーム画面の上にかぶせる層) */
 .ham-layer { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
-.ham-fly { position: absolute; left: 0; top: 0; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 6px 14px rgb(60 30 0 / .35);
-  box-sizing: border-box; will-change: transform; }
+.ham-fly { position: absolute; left: 0; top: 0; box-shadow: 0 6px 14px rgb(60 30 0 / .35); will-change: transform; }
 .ham-voice { position: absolute; left: 60%; top: -22%; white-space: nowrap; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
   font-size: 15px; line-height: 1; padding: 4px 8px; border-radius: 999px; background: #fff; color: #e8341c; box-shadow: 0 2px 6px rgb(0 0 0 / .2); }
 .ham-credit { position: fixed; left: 8px; bottom: 6px; margin: 0; max-width: calc(100% - 16px); font-size: 11px; line-height: 1.4; color: #5a4632;
