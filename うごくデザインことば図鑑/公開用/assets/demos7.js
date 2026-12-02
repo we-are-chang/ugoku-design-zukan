@@ -1,20 +1,20 @@
 /* うごくデザインことば図鑑: 101語め ジャンガリアンハムスター
-   ホームのカードを押すと、画面には移らず、写真のハムスターがカードから大量に飛び出す。
+   ホームのカードを押すと、画面には移らず、ハムスターの写真がカードから大量に飛び出す。
    写真は Wikimedia Commons の自由に使えるもの(下の PHOTOS に撮った人とライセンス) */
 (function () {
   'use strict';
   var D = ZUKAN.DEMOS;
   var BASE = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
-  // pos は丸く切り抜くときの中心(ハムスターの位置)
+  // ar は写真の縦横比(高さ÷幅)。写真は切り抜かず、そのままの形で出す
   var PHOTOS = [
-    { file: 'Maria close-up - Flickr - jpockele.jpg', pos: '50% 45%' },
-    { file: 'DjungarianHamster Diesel.jpg', pos: '52% 52%' },
-    { file: 'Musu grauzikas1 resize.jpg', pos: '50% 55%' },
-    { file: 'PhodopusSungorus 1.jpg', pos: '58% 45%' },
-    { file: 'PhodopusSungorus 2.jpg', pos: '62% 42%' },
-    { file: 'Djungarian hamster Świr eating pumpkin seed.JPG', pos: '50% 40%' },
-    { file: 'Give me more - Flickr - jpockele.jpg', pos: '60% 40%' },
-    { file: 'Pearl Winter White Russian Dwarf Hamster - Rear.jpg', pos: '55% 60%' }
+    { file: 'Maria close-up - Flickr - jpockele.jpg', ar: 236 / 330 },
+    { file: 'DjungarianHamster Diesel.jpg', ar: 221 / 330 },
+    { file: 'Musu grauzikas1 resize.jpg', ar: 345 / 330 },
+    { file: 'PhodopusSungorus 1.jpg', ar: 220 / 330 },
+    { file: 'PhodopusSungorus 2.jpg', ar: 221 / 330 },
+    { file: 'Djungarian hamster Świr eating pumpkin seed.JPG', ar: 220 / 330 },
+    { file: 'Give me more - Flickr - jpockele.jpg', ar: 248 / 330 },
+    { file: 'Pearl Winter White Russian Dwarf Hamster - Rear.jpg', ar: 173 / 330 }
   ];
   var CREDIT = '写真: Wikimedia Commons ― Jannes Pockele (CC BY 2.0)、Philipp Salzgeber (CC BY 2.5)、Mar lena (CC BY 3.0)、ほかはパブリックドメイン';
   PHOTOS.forEach(function (p) { p.src = BASE + encodeURIComponent(p.file) + '?width=330'; });
@@ -29,7 +29,6 @@
     im.alt = '';
     im.decoding = 'async';
     im.src = p.src;
-    im.style.objectPosition = p.pos;
     return im;
   }
 
@@ -50,10 +49,12 @@
     for (var i = 0; i < n; i++) {
       if (items.length > 260) return;
       var p = pick(PHOTOS);
-      var s = rnd(48, 118) * (window.innerWidth < 600 ? 0.75 : 1);
+      var s = rnd(58, 142) * (window.innerWidth < 600 ? 0.75 : 1);   // 写真の幅
+      var hh = s * p.ar;                                                // 写真の高さ
       var wrap = document.createElement('div');
       wrap.className = 'ham-fly';
-      wrap.style.width = wrap.style.height = s + 'px';
+      wrap.style.width = s + 'px';
+      wrap.style.height = hh + 'px';
       wrap.appendChild(photo(p, 'ham-ph'));
       if (Math.random() < 0.22) {
         var v = document.createElement('span');
@@ -65,7 +66,7 @@
       var a = rnd(-Math.PI * 0.92, -Math.PI * 0.08);   // 上向きに広がる
       var sp = rnd(9, 24) * power;
       items.push({
-        el: wrap, s: s, x: x, y: y,
+        el: wrap, s: s, hh: hh, x: x, y: y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
         r: rnd(-40, 40), vr: rnd(-18, 18),
         sq: 0, age: 0, life: rnd(5, 8.5),
@@ -79,13 +80,13 @@
     last = now;
     var W = window.innerWidth, H = window.innerHeight;
     for (var i = items.length - 1; i >= 0; i--) {
-      var h = items[i], half = h.s / 2;
+      var h = items[i], half = h.s / 2, halfH = h.hh / 2;
       h.age += dt / 60;
       h.vy += 0.75 * dt;
       h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt;
       // 床ではねる
-      if (h.y > H - half) {
-        h.y = H - half;
+      if (h.y > H - halfH) {
+        h.y = H - halfH;
         if (h.vy > 3) h.sq = Math.min(h.vy / 30, 0.45);
         h.vy *= -0.58; h.vx *= 0.82; h.vr *= 0.7;
         if (Math.abs(h.vy) < 2.5) {
@@ -104,7 +105,7 @@
       var fade = h.age > h.life ? Math.max(0, 1 - (h.age - h.life) * 2.5) : 1;
       var out = h.x < -h.s * 2 || h.x > W + h.s * 2;
       if (fade <= 0 || out) { h.el.remove(); items.splice(i, 1); continue; }
-      h.el.style.transform = 'translate(' + (h.x - half).toFixed(1) + 'px,' + (h.y - half).toFixed(1) + 'px) rotate(' + h.r.toFixed(1) + 'deg) scale(' + (1 + h.sq).toFixed(3) + ',' + (1 - h.sq).toFixed(3) + ')';
+      h.el.style.transform = 'translate(' + (h.x - half).toFixed(1) + 'px,' + (h.y - halfH).toFixed(1) + 'px) rotate(' + h.r.toFixed(1) + 'deg) scale(' + (1 + h.sq).toFixed(3) + ',' + (1 - h.sq).toFixed(3) + ')';
       h.el.style.opacity = fade;
     }
     if (items.length) { raf = requestAnimationFrame(tick); }
@@ -135,15 +136,15 @@
       // 飛び出すときに白い丸にならないよう、写真を先に全部読みこんでおく
       PHOTOS.forEach(function (p) { if (!p.pre) { p.pre = new Image(); p.pre.src = p.src; } });
       var crowd = stage.querySelector('.ham-crowd');
-      // 見本の中のハムスター(丸い写真のシール)。いちばん大きい子がまん中
+      // 見本の中のハムスター(写真をそのまま)。いちばん大きい子がまん中
       var spots = [
-        [50, 58, 34, 0, 'big'], [16, 70, 19, 1, 'hop'], [84, 70, 19, 2, 'hop'],
-        [30, 84, 15, 3, 'peek'], [70, 86, 15, 4, 'peek'], [8, 40, 13, 5, 'wob'], [92, 38, 13, 6, 'wob']
+        [50, 58, 41, 0, 'big'], [15, 72, 23, 1, 'hop'], [85, 72, 23, 2, 'hop'],
+        [30, 88, 18, 3, 'peek'], [70, 88, 18, 4, 'peek'], [10, 38, 16, 5, 'wob'], [90, 38, 16, 6, 'wob']
       ];
       spots.forEach(function (sp, i) {
         var d = document.createElement('div');
         d.className = 'ham-stk ' + sp[4];
-        d.style.cssText = '--x:' + sp[0] + '%;--y:' + sp[1] + '%;--s:' + sp[2] + 'cqw;--d:' + (-i * 0.37).toFixed(2) + 's';
+        d.style.cssText = '--x:' + sp[0] + '%;--y:' + sp[1] + '%;--s:' + sp[2] + 'cqw;--ar:' + PHOTOS[sp[3]].ar.toFixed(3) + ';--d:' + (-i * 0.37).toFixed(2) + 's';
         d.appendChild(photo(PHOTOS[sp[3]], 'ham-ph'));
         crowd.appendChild(d);
       });
