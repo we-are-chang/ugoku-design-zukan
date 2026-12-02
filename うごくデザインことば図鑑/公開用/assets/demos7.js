@@ -1,23 +1,47 @@
 /* うごくデザインことば図鑑: 101語め ジャンガリアンハムスター
    ホームのカードを押すと、画面には移らず、ハムスターの写真がカードから大量に飛び出す。
-   写真は Wikimedia Commons の自由に使えるもの(下の PHOTOS に撮った人とライセンス) */
+   写真は Wikimedia Commons の自由に使えるもの(下の PHOTOS に撮った人とライセンス)。
+   背景は hamcut.js で、ブラウザの中で自動で消している */
 (function () {
   'use strict';
   var D = ZUKAN.DEMOS;
-  var BASE = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
-  // ar は写真の縦横比(高さ÷幅)。写真は切り抜かず、そのままの形で出す
+  // 写真は Wikimedia の縮小画像(幅330px)。この置き場所なら、canvas で背景を消す処理ができる
+  var THUMB = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+  // ar は写真の縦横比(高さ÷幅)。hint はハムスターのだいたいの位置で、背景を消すときに使う
   var PHOTOS = [
-    { file: 'Maria close-up - Flickr - jpockele.jpg', ar: 236 / 330 },
-    { file: 'DjungarianHamster Diesel.jpg', ar: 221 / 330 },
-    { file: 'Musu grauzikas1 resize.jpg', ar: 345 / 330 },
-    { file: 'PhodopusSungorus 1.jpg', ar: 220 / 330 },
-    { file: 'PhodopusSungorus 2.jpg', ar: 221 / 330 },
-    { file: 'Djungarian hamster Świr eating pumpkin seed.JPG', ar: 220 / 330 },
-    { file: 'Give me more - Flickr - jpockele.jpg', ar: 248 / 330 },
-    { file: 'Pearl Winter White Russian Dwarf Hamster - Rear.jpg', ar: 173 / 330 }
+    { path: '1/11/Maria_close-up_-_Flickr_-_jpockele.jpg', ar: 236 / 330, hint: { cx: 0.5, cy: 0.55, rx: 0.44, ry: 0.5, w: 0.2 } },
+    { path: 'f/fe/DjungarianHamster_Diesel.jpg', ar: 221 / 330, hint: { cx: 0.5, cy: 0.46, rx: 0.2, ry: 0.3, w: 0.5 } },
+    { path: '8/81/Musu_grauzikas1_resize.jpg', ar: 345 / 330, hint: { cx: 0.5, cy: 0.55, rx: 0.33, ry: 0.38 } },
+    { path: '7/7a/PhodopusSungorus_1.jpg', ar: 220 / 330, hint: { cx: 0.58, cy: 0.5, rx: 0.36, ry: 0.32 } },
+    { path: 'b/b8/PhodopusSungorus_2.jpg', ar: 221 / 330, hint: { cx: 0.6, cy: 0.42, rx: 0.3, ry: 0.32 } },
+    { path: 'b/b2/Djungarian_hamster_%C5%9Awir_eating_pumpkin_seed.JPG', ar: 220 / 330, hint: { cx: 0.5, cy: 0.45, rx: 0.38, ry: 0.45 } },
+    { path: 'b/ba/Give_me_more_-_Flickr_-_jpockele.jpg', ar: 248 / 330, hint: { cx: 0.66, cy: 0.45, rx: 0.33, ry: 0.45 } }
   ];
-  var CREDIT = '写真: Wikimedia Commons ― Jannes Pockele (CC BY 2.0)、Philipp Salzgeber (CC BY 2.5)、Mar lena (CC BY 3.0)、ほかはパブリックドメイン';
-  PHOTOS.forEach(function (p) { p.src = BASE + encodeURIComponent(p.file) + '?width=330'; });
+  var CREDIT = '写真: Wikimedia Commons ― Jannes Pockele (CC BY 2.0)、Philipp Salzgeber (CC BY 2.5)、Mar lena (CC BY 3.0)、ほかはパブリックドメイン。背景は自動で除去して使用';
+  PHOTOS.forEach(function (p) { p.src = THUMB + p.path + '/330px-' + p.path.split('/')[2]; });
+
+  /* ---------- 背景を消す(ブラウザの中で自動処理) ----------
+     背景を消せた写真は p.cut に入る。消せないとき(古いブラウザなど)は、写真をそのまま使う */
+  var cutting = false, onCut = [];
+  function prepareCuts() {
+    if (cutting || !ZUKAN.hamCut) return;
+    cutting = true;
+    var i = 0;
+    var next = function () {
+      if (i >= PHOTOS.length) return;
+      var p = PHOTOS[i++];
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        try { p.cut = ZUKAN.hamCut(im, p.hint, 330); } catch (e) { /* そのまま使う */ }
+        onCut.forEach(function (fn) { fn(p); });
+        setTimeout(next, 30);   // 1枚ずつ、少し間をあけて処理する(画面が固まらないように)
+      };
+      im.onerror = function () { setTimeout(next, 30); };
+      im.src = p.src;
+    };
+    next();
+  }
   var VOICES = ['ハム!', 'キュッ', 'もぐもぐ', 'わー', 'ハムー', 'ぴゃ', '!?', 'ころころ'];
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
@@ -28,7 +52,7 @@
     im.className = cls;
     im.alt = '';
     im.decoding = 'async';
-    im.src = p.src;
+    im.src = p.cut ? p.cut.url : p.src;
     return im;
   }
 
@@ -50,9 +74,9 @@
       if (items.length > 260) return;
       var p = pick(PHOTOS);
       var s = rnd(58, 142) * (window.innerWidth < 600 ? 0.75 : 1);   // 写真の幅
-      var hh = s * p.ar;                                                // 写真の高さ
+      var hh = s * (p.cut ? p.cut.ar : p.ar);                           // 写真の高さ
       var wrap = document.createElement('div');
-      wrap.className = 'ham-fly';
+      wrap.className = 'ham-fly' + (p.cut ? ' cut' : '');
       wrap.style.width = s + 'px';
       wrap.style.height = hh + 'px';
       wrap.appendChild(photo(p, 'ham-ph'));
@@ -133,8 +157,9 @@
       '<div class="ham-sign" aria-hidden="true">' + 'さわるな キケン!!'.split('').map(function (ch, i) { return '<span style="--i:' + i + '">' + ch + '</span>'; }).join('') + '</div>' +
       '<div class="ham-crowd"></div><p class="ham-mini-credit"></p>',
     init: function (stage, opt) {
-      // 飛び出すときに白い丸にならないよう、写真を先に全部読みこんでおく
+      // 飛び出すときに空っぽにならないよう、写真を先に全部読みこみ、背景を消しておく
       PHOTOS.forEach(function (p) { if (!p.pre) { p.pre = new Image(); p.pre.src = p.src; } });
+      prepareCuts();
       var crowd = stage.querySelector('.ham-crowd');
       // 見本の中のハムスター(写真をそのまま)。いちばん大きい子がまん中
       var spots = [
@@ -147,6 +172,15 @@
         d.style.cssText = '--x:' + sp[0] + '%;--y:' + sp[1] + '%;--s:' + sp[2] + 'cqw;--ar:' + PHOTOS[sp[3]].ar.toFixed(3) + ';--d:' + (-i * 0.37).toFixed(2) + 's';
         d.appendChild(photo(PHOTOS[sp[3]], 'ham-ph'));
         crowd.appendChild(d);
+        // 背景を消せたら、見本の写真も切り抜いたものに取りかえる
+        var swap = function (p) {
+          if (p !== PHOTOS[sp[3]] || !p.cut) return;
+          d.querySelector('img').src = p.cut.url;
+          d.style.setProperty('--ar', p.cut.ar.toFixed(3));
+          d.classList.add('cut');
+        };
+        swap(PHOTOS[sp[3]]);
+        onCut.push(swap);
       });
       stage.querySelector('.ham-mini-credit').textContent = opt.interactive ? CREDIT : '';
       if (!opt.interactive) return;
