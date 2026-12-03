@@ -267,9 +267,9 @@
 
   // どの見本を進化させるか(見本の id → 効果の名前)
   var MAP = {
-    't-glitch': 'glitch', 't-neon': 'neon', 't-glass': 'glass', 't-vapor': 'vapor',
+    't-glitch': 'glitch', 't-vapor': 'vapor',
     't-pixel': 'pixel', 't-holo': 'holo', 't-cyber': 'cyber'
-    // アメコミ風(comic)は表示がくずれるので、進化版にしない
+    // アメコミ風(comic)・ネオン(neon)・グラスモーフィズム(glass)は、ふつうの見本のままにする
   };
   ZUKAN.FX = {};
   Object.keys(FX).forEach(function (k) { ZUKAN.FX[k] = { frag: HEAD + FX[k].frag, opt: FX[k].opt, say: FX[k].say, prep: FX[k].prep }; });
