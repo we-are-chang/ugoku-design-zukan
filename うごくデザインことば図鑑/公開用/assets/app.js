@@ -8,6 +8,8 @@
   var Z = window.ZUKAN;
   var SITE = 'うごくデザインことば図鑑';
   var TAIL = 'HTMLとCSSを1つのファイルにまとめて、そのまま開けば動くようにしてください。';
+  // アプリの用語(app: true)は、iPhoneアプリ(SwiftUI)で作る前提にする
+  var APP_TAIL = 'SwiftUIで書いて、Xcodeのプレビューでそのまま動くようにしてください。';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var app = document.getElementById('app');
 
@@ -297,7 +299,7 @@
       '<p class="desc">' + esc(t.desc) + '</p>' +
       '<div class="block"><h2>ほかの呼び方</h2><ul class="chips">' +
       t.aliases.map(function (a) { return '<li><span class="chip">' + esc(a) + '</span></li>'; }).join('') + '</ul></div>' +
-      '<div class="block"><h2>Webで作るときの手がかり</h2><p>' + t.web + '</p></div>' +
+      '<div class="block"><h2>' + (t.app ? 'アプリ(SwiftUI)で作るときの手がかり' : 'Webで作るときの手がかり') + '</h2><p>' + t.web + '</p></div>' +
       '<div class="block"><h2>関連する用語</h2><ul class="chips">' + related + '</ul></div>' +
       '<div class="ask block"><h2>AIへの頼み方</h2><p class="ask-text" id="ask"></p>' +
       '<button class="copy" type="button" id="copy">頼み方をコピー</button></div>' +
@@ -308,7 +310,7 @@
       '</nav></div>' + footHtml;
 
     var stage = mountDemo(app.querySelector('.term-slot'), t, true);
-    var askText = t.ask + TAIL;
+    var askText = t.ask + (t.tail || (t.app ? APP_TAIL : TAIL));
     document.getElementById('ask').textContent = askText;
     setupCopy(document.getElementById('copy'), askText);
 
